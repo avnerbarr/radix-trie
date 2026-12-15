@@ -86,3 +86,28 @@ fn test_fuzzy() {
     // should return "romanus" and "rom anus"
     println!("{:?}", results);
 }
+#[test]
+fn test_multibyte_prefix() {
+    let mut trie: Trie<i32> = Trie::new();
+    trie.insert("例子", Some(1));
+    trie.insert("例句", Some(2));
+    trie.insert("中国", Some(3));
+
+    let results = trie.get_suffixes_values("例").unwrap();
+    let entries = results.into_iter().map(|x| x.key).collect::<HashSet<_>>();
+    assert_eq!(entries.len(), 2);
+    assert!(entries.contains("子"));
+    assert!(entries.contains("句"));
+}
+
+#[test]
+fn test_multibyte_prefix_inside_node() {
+    let mut trie: Trie<i32> = Trie::new();
+    trie.insert("grønnsak", Some(1));
+    trie.insert("gråvær", Some(2));
+
+    let results = trie.get_suffixes_values("grøn").unwrap();
+    assert_eq!(results.len(), 1);
+    assert_eq!(results.first().unwrap().key.as_str(), "nsak");
+    assert_eq!(results.first().unwrap().val.unwrap(), 1);
+}

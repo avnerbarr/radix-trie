@@ -569,7 +569,7 @@ impl<V> Node<V> {
             collector.push(self.text.clone());
         } else {
             if let Some(pos) = find_common_overlap_of_prefix_with_node(prefix, self.text.as_str()) {
-                if pos < self.text.len() {
+                if pos < self.text.chars().count() {
                     collector.push(grapheme_slicer_until_end(self.text.as_str(), pos));
                 }
             } else {
@@ -602,7 +602,7 @@ impl<V> Node<V> {
             collector.push(self.text.clone());
         } else {
             if let Some(pos) = find_common_overlap_of_prefix_with_node(prefix, self.text.as_str()) {
-                if pos < self.text.len() {
+                if pos < self.text.chars().count() {
                     collector.push(grapheme_slicer_until_end(self.text.as_str(), pos));
                 }
             }
@@ -825,10 +825,10 @@ fn find_common_overlap_of_prefix_with_node(prefix: &str, node: &str) -> Option<u
     // node - omeabcde
     // prefix rome
     // result o
-    for offset in (0..prefix.len()).rev() {
+    for offset in (0..prefix.chars().count()).rev() {
         let str = grapheme_slicer_until_end(&prefix, offset);
         if node.starts_with(str.as_str()) {
-            return Some(str.len())
+            return Some(str.chars().count())
         }
     }
     None
